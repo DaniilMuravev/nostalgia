@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>средство · nostalgia</title>
+<meta name="description" content="Темная квартира, мыльница со вспышкой и 9 кассет. Найди их все">
+<meta property="og:title" content="средство · nostalgia">
+<meta property="og:description" content="Темная квартира, мыльница со вспышкой и 9 кассет">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Mono&family=VT323&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#EDE6D8;--mute:#9A9083;--dark:#0c0b0a;--rec:#E2463A;--paper:#E9E1D1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--dark);color:var(--ink);overflow:hidden;font-family:"PT Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a.btn{color:inherit;text-decoration:none;display:inline-block}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+
+/* start */
+#start{flex-direction:column;gap:22px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 60%,#1a1714 0%,#0c0b0a 70%)}
+#start .who{font-size:13px;letter-spacing:.3em;color:var(--mute)}
+#start h1{font-family:"PT Serif",serif;font-weight:400;font-style:italic;font-size:clamp(54px,14vw,96px);margin:0;letter-spacing:-.01em}
+#start p{max-width:330px;margin:0;color:#C9C0B1;font-size:14px;line-height:1.6}
+.btn{border:1px solid #5a534a;padding:13px 22px;border-radius:2px;font-size:14px;letter-spacing:.08em}
+.btn.solid{background:var(--ink);color:#141210;border-color:var(--ink)}
+#start .hp{font-size:12px;color:var(--mute)}
+
+/* room */
+#room{background:var(--dark)}
+#stage{position:fixed;inset:0}
+#stage svg{width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation;user-select:none}
+.hud{position:fixed;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(16px,env(safe-area-inset-left,0px));font-size:12px;letter-spacing:.12em;color:#B8AE9F;pointer-events:none;z-index:5}
+.hud.top{top:env(safe-area-inset-top,0px)}
+.hud.bot{bottom:env(safe-area-inset-bottom,0px);justify-content:center}
+.hud b{color:var(--ink);font-weight:400}
+#hint{text-align:center;max-width:320px;line-height:1.5;transition:opacity .6s}
+#flash{position:fixed;inset:0;background:#fffaf0;opacity:0;pointer-events:none;z-index:4}
+.cas-found{cursor:pointer}
+.cas-found .glow{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.8}}
+.door-open{animation:doorpulse 2s ease-in-out infinite}
+@keyframes doorpulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* player */
+#player{background:rgba(8,7,6,.94);z-index:10;flex-direction:column;gap:18px;padding:20px}
+.cam{position:relative;width:min(92vw,560px);aspect-ratio:4/3;background:#000;border-radius:3px;overflow:hidden;box-shadow:0 0 0 10px #1b1916,0 0 0 11px #2c2823}
+.cam video{width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(.9)}
+.osd{position:absolute;font-family:"VT323",monospace;font-size:clamp(18px,4.6vw,26px);color:#f4f1e8;text-shadow:0 0 4px rgba(0,0,0,.6);letter-spacing:.04em}
+.osd.tl{top:10px;left:14px}.osd.tr{top:10px;right:14px}.osd.bl{bottom:8px;left:14px}.osd.br{bottom:8px;right:14px}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--rec);margin-right:.3em;vertical-align:.05em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#noise{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.track{text-align:center}
+.track .n{font-size:12px;color:var(--mute);letter-spacing:.2em}
+.track .t{font-family:"PT Serif",serif;font-style:italic;font-size:clamp(26px,7vw,38px);margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.prog{width:min(92vw,560px);height:2px;background:#2c2823}
+.prog i{display:block;height:100%;width:0;background:var(--rec)}
+
+/* balloons */
+#balloons{background:#9db6cf;z-index:6}
+#balloons img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+#balloons .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,transparent 30%,rgba(10,10,20,.45) 100%)}
+#cas9{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:#1b1a1f;font-size:13px;letter-spacing:.15em}
+#cas9 svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+#cas9 span{background:rgba(255,255,255,.75);padding:6px 10px;border-radius:2px}
+
+/* darkroom */
+#dark{background:#1d0907;z-index:12;flex-direction:column;gap:18px;padding:24px;overflow:auto;justify-content:flex-start}
+#dark .head{text-align:center;margin-top:max(24px,env(safe-area-inset-top,0px))}
+#dark .head .t{font-family:"PT Serif",serif;font-style:italic;font-size:40px}
+#dark .head .s{font-size:12px;letter-spacing:.2em;color:#c98f86}
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;gap:8px;width:min(92vw,520px);padding:12px;background:#120504;border:1px solid #3a1612}
+.sheet figure{margin:0}
+.sheet img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:brightness(0) sepia(1);transition:filter 2.4s ease}
+.sheet img.dev{filter:brightness(1) sepia(.15) saturate(.9)}
+.sheet figcaption{font-size:10px;color:#c98f86;margin-top:4px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{font-size:12px;color:#e9b3aa;min-height:1em}
+</style>
+</head>
+<body>
+
+<section id="start" class="screen">
+  <div class="who">СРЕДСТВО</div>
+  <h1>nostalgia</h1>
+  <p>В квартире выключили свет. У тебя мыльница со вспышкой, а где-то в темноте лежат 9 кассет</p>
+  <button class="btn solid" id="go">ВОЙТИ</button>
+  <div class="hp">со звуком</div>
+</section>
+
+<section id="room" class="screen" hidden>
+  <div class="hud top"><span>СРЕДСТВО · NOSTALGIA</span><span>КАССЕТЫ <b id="cnt">0</b>/9</span></div>
+  <div id="stage"></div>
+  <div class="hud bot"><span id="hint">тапни по темноте, чтобы щелкнуть вспышкой</span></div>
+  <div id="flash"></div>
+</section>
+
+<section id="player" class="screen" hidden>
+  <div class="cam">
+    <video id="vid" muted playsinline loop preload="auto"></video>
+    <div class="scan"></div>
+    <canvas id="noise" width="160" height="120"></canvas>
+    <div class="osd tl"><span class="dot"></span>PLAY</div>
+    <div class="osd tr">SP ▮▮▮</div>
+  </div>
+  <div class="prog"><i id="pbar"></i></div><div class="osd" id="tc" style="position:static;font-size:22px;color:#B8AE9F">00:00:00</div>
+  <div class="track"><div class="n" id="tn">01 / 09</div><div class="t" id="tt">стреляй</div></div>
+  <div class="row"><button class="btn" id="eject">ИЗВЛЕЧЬ КАССЕТУ</button><a class="btn" href="https://band.link/inqEh" target="_blank" rel="noopener">СЛУШАТЬ ЦЕЛИКОМ</a></div>
+  <audio id="aud" preload="auto"></audio>
+</section>
+
+<section id="balloons" class="screen" hidden>
+  <img src="a/cover.jpg" alt="">
+  <div class="veil"></div>
+  <button id="cas9" aria-label="Последняя кассета">
+    <svg width="120" height="78" viewBox="0 0 120 78"><rect x="2" y="2" width="116" height="74" rx="5" fill="#2b2a30"/><rect x="14" y="12" width="92" height="30" rx="3" fill="#efe9dc"/><text x="60" y="32" text-anchor="middle" font-family="PT Mono" font-size="11" fill="#2b2a30">ностальгия</text><circle cx="40" cy="56" r="9" fill="#efe9dc"/><circle cx="80" cy="56" r="9" fill="#efe9dc"/><circle cx="40" cy="56" r="4" fill="#2b2a30"/><circle cx="80" cy="56" r="4" fill="#2b2a30"/></svg>
+    <span>ПОСЛЕДНЯЯ КАССЕТА</span>
+  </button>
+</section>
+
+<section id="dark" class="screen" hidden>
+  <div class="head"><div class="s">ПРОЯВКА</div><div class="t">nostalgia</div><div class="s" id="stat">9 КАССЕТ · 0 КАДРОВ</div></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="row"><button class="btn solid" id="share">КАРТОЧКА ДЛЯ СТОРИС</button><a class="btn" href="https://band.link/inqEh" target="_blank" rel="noopener">СЛУШАТЬ АЛЬБОМ</a></div>
+  <div id="toast"></div>
+  <button class="btn" id="again" style="margin-bottom:30px">ВЕРНУТЬСЯ В КВАРТИРУ</button>
+</section>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const TRACKS=[
+ {t:"стреляй",x:452,y:1172,date:"14.06.2007"},
+ {t:"время",x:722,y:318,date:"02.09.2008"},
+ {t:"слова",x:190,y:712,date:"21.03.2009"},
+ {t:"выкинь меня из головы",x:432,y:868,date:"11.11.2010"},
+ {t:"неправильно",x:96,y:620,date:"07.02.2011"},
+ {t:"нравится",x:600,y:540,date:"18.07.2012"},
+ {t:"для чего тебе я нужен",x:226,y:494,date:"29.08.2013"},
+ {t:"когда погаснет свет",x:652,y:716,date:"31.12.2014"},
+ {t:"ностальгия",x:0,y:0,date:"30.12.2016"}
+];
+const found=new Set(); let shots=0, dry=0, doorOpen=false, current=-1;
+
+/* ---------- sound ---------- */
+let ac;
+function ctx(){ if(!ac){ try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } return ac }
+function noiseBurst(dur,vol,hp){
+  const a=ctx(); if(!a) return;
+  const len=Math.floor(a.sampleRate*dur), b=a.createBuffer(1,len,a.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const s=a.createBufferSource(); s.buffer=b;
+  const f=a.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp;
+  const g=a.createGain(); g.gain.value=vol;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+function shutter(){ noiseBurst(.05,.5,2500); setTimeout(()=>noiseBurst(.08,.35,1200),70) }
+function clunk(){ const a=ctx(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.frequency.setValueAtTime(140,a.currentTime); o.frequency.exponentialRampToValueAtTime(60,a.currentTime+.12); g.gain.setValueAtTime(.4,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.16); noiseBurst(.25,.12,800) }
+function chime(){ const a=ctx(); if(!a) return; [660,990].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+i*.09);g.gain.linearRampToValueAtTime(.12,a.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.09+.9);o.connect(g).connect(a.destination);o.start(a.currentTime+i*.09);o.stop(a.currentTime+i*.09+1)}) }
+
+/* ---------- room svg ---------- */
+function cassette(id,x,y,label,extra){
+  return `<g id="${id}" transform="translate(${x-36} ${y-23})" ${extra||""}>
+   <rect width="72" height="46" rx="4" fill="#2b2a30"/><rect x="8" y="7" width="56" height="17" rx="2" fill="#EFE9DC"/>
+   <text x="36" y="19" text-anchor="middle" font-family="PT Mono" font-size="7.5" fill="#2b2a30">${label.length>14?label.slice(0,13)+"…":label}</text>
+   <circle cx="23" cy="33" r="6" fill="#EFE9DC"/><circle cx="49" cy="33" r="6" fill="#EFE9DC"/><circle cx="23" cy="33" r="2.6" fill="#2b2a30"/><circle cx="49" cy="33" r="2.6" fill="#2b2a30"/></g>`;
+}
+const W=900,H=1400;
+function roomSVG(){
+  let flowers="";
+  return `<svg id="svg" viewBox="20 110 870 1240" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="wp" width="70" height="70" patternUnits="userSpaceOnUse">
+      <rect width="70" height="70" fill="#E6DECD"/>
+      <g fill="#CDBFA4" opacity=".9"><circle cx="18" cy="18" r="4"/><circle cx="12" cy="14" r="3.2"/><circle cx="24" cy="14" r="3.2"/><circle cx="12" cy="22" r="3.2"/><circle cx="24" cy="22" r="3.2"/></g>
+      <circle cx="18" cy="18" r="2" fill="#B9A37E"/>
+      <g fill="#D7CBB3"><circle cx="53" cy="53" r="3"/><circle cx="48" cy="50" r="2.4"/><circle cx="58" cy="50" r="2.4"/><circle cx="48" cy="56" r="2.4"/><circle cx="58" cy="56" r="2.4"/></g>
+      <path d="M18 26 q4 10 -2 18 M53 59 q-3 6 2 10" stroke="#C9BCA2" stroke-width="1.4" fill="none"/>
+    </pattern>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E79A8"/><stop offset=".55" stop-color="#E7A372"/><stop offset=".72" stop-color="#F2C08A"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E7C86"/><stop offset="1" stop-color="#4E5873"/></linearGradient>
+    <linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A88F70"/><stop offset="1" stop-color="#8C765C"/></linearGradient>
+    <linearGradient id="crack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7C7D9"/><stop offset=".5" stop-color="#C9DDF5"/><stop offset="1" stop-color="#F5E7A8"/></linearGradient>
+    <radialGradient id="hole"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+    <radialGradient id="holeW"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <mask id="mreveal" maskUnits="userSpaceOnUse" x="-1200" y="-1400" width="${W+2400}" height="${H+2800}"><rect x="-1200" y="-1400" width="${W+2400}" height="${H+2800}" fill="#000"/><g id="holes2"></g></mask>
+    <radialGradient id="glw"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/></radialGradient>
+    <mask id="mdark" maskUnits="userSpaceOnUse" x="-1200" y="-1400" width="${W+2400}" height="${H+2800}"><rect x="-1200" y="-1400" width="${W+2400}" height="${H+2800}" fill="#fff"/><g id="holes"></g></mask>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .06 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+  </defs>
+  <g>
+  <!-- wall & floor -->
+  <rect x="-1200" y="-1400" width="${W+2400}" height="2410" fill="url(#wp)"/>
+  <rect x="-1200" y="985" width="${W+2400}" height="28" fill="#D9CEB8"/>
+  <rect x="-1200" y="1010" width="${W+2400}" height="1600" fill="url(#flr)"/>
+  <g stroke="#7E6A52" stroke-width="2" opacity=".5"><path d="M-1200 1080 H2100 M-1200 1170 H2100 M-1200 1270 H2100 M-1200 1380 H2100 M-1200 1500 H2100"/><path d="M220 1010 v70 M610 1080 v90 M140 1170 v100 M480 1270 v130 M760 1010 v70"/></g>
+
+  <!-- window -->
+  <rect x="70" y="140" width="310" height="340" rx="4" fill="#F3EEE4"/>
+  <rect x="88" y="158" width="274" height="304" fill="url(#sky)"/>
+  <circle cx="225" cy="370" r="40" fill="#F7D9A0"/>
+  <path d="M88 330 L160 300 L230 330 L300 290 L362 320 V462 H88Z" fill="#4E4A5B" opacity=".85"/>
+  <rect x="88" y="372" width="274" height="90" fill="url(#sea)"/>
+  <path d="M190 392 h70 M205 412 h40 M215 430 h20" stroke="#F2C08A" stroke-width="3" opacity=".7"/>
+  <path d="M225 158 V462 M88 300 H362" stroke="#F3EEE4" stroke-width="10"/>
+  <rect x="56" y="478" width="338" height="22" rx="3" fill="#F3EEE4"/>
+  <path d="M60 140 q30 160 -8 360" stroke="#C7B59A" stroke-width="22" fill="none" opacity=".7"/>
+  <path d="M390 140 q-30 160 8 360" stroke="#C7B59A" stroke-width="22" fill="none" opacity=".7"/>
+
+  <!-- clock + shelf -->
+  <circle cx="722" cy="200" r="64" fill="#F5F0E6" stroke="#3C3732" stroke-width="7"/>
+  <g stroke="#3C3732" stroke-width="5" stroke-linecap="round"><path d="M722 200 V160"/><path d="M722 200 L752 214"/></g>
+  <g fill="#3C3732"><circle cx="722" cy="148" r="3.5"/><circle cx="774" cy="200" r="3.5"/><circle cx="722" cy="252" r="3.5"/><circle cx="670" cy="200" r="3.5"/></g>
+  <rect x="640" y="340" width="165" height="12" rx="2" fill="#8D7558"/>
+
+  <!-- photos -->
+  <g>
+    <rect x="452" y="300" width="96" height="120" fill="#F4EFE6" stroke="#6E5B45" stroke-width="5" transform="rotate(-3 500 360)"/>
+    <rect x="462" y="312" width="76" height="70" fill="#A7B4C2" transform="rotate(-3 500 360)"/>
+    <rect x="566" y="320" width="84" height="96" fill="#F4EFE6" stroke="#6E5B45" stroke-width="5" transform="rotate(4 608 368)"/>
+    <rect x="576" y="330" width="64" height="58" fill="#D7A88A" transform="rotate(4 608 368)"/>
+    <rect x="476" y="440" width="110" height="84" fill="#F4EFE6" stroke="#6E5B45" stroke-width="5" transform="rotate(2 530 482)"/>
+    <rect x="486" y="450" width="90" height="56" fill="#9AA58C" transform="rotate(2 530 482)"/>
+  </g>
+
+  <!-- door -->
+  <g id="door">
+    <rect x="690" y="420" width="178" height="572" fill="#EFE8DA" stroke="#B9AC95" stroke-width="6"/>
+    <rect x="712" y="450" width="134" height="220" fill="none" stroke="#CFC4B0" stroke-width="4"/>
+    <rect x="712" y="700" width="134" height="260" fill="none" stroke="#CFC4B0" stroke-width="4"/>
+    <circle cx="710" cy="720" r="9" fill="#B79A62"/>
+  </g>
+  <rect id="crackLight" x="862" y="424" width="6" height="566" fill="url(#crack)" opacity="0"/>
+
+  <!-- switch -->
+  <rect x="632" y="610" width="40" height="58" rx="4" fill="#F5F0E6" stroke="#B9AC95" stroke-width="3"/>
+  <rect x="646" y="624" width="12" height="20" rx="2" fill="#D8CFBF"/>
+
+  <!-- piano -->
+  <g>
+    <rect x="40" y="640" width="310" height="355" rx="6" fill="#F7F4EE" stroke="#CFC6B5" stroke-width="4"/>
+    <rect x="40" y="640" width="310" height="22" fill="#EFEAE0"/>
+    <rect x="120" y="676" width="150" height="80" fill="#FBF9F4" stroke="#D8D0C0" stroke-width="3"/>
+    <g stroke="#9A8F80" stroke-width="2"><path d="M134 694 h120 M134 708 h120 M134 722 h120 M134 736 h120"/></g>
+    <rect x="40" y="770" width="310" height="44" fill="#fff" stroke="#CFC6B5" stroke-width="3"/>
+    <g fill="#2E2B28">${Array.from({length:14},(_,i)=>{const k=i%7;return (k===2||k===6)?"":`<rect x="${54+i*21}" y="770" width="11" height="26"/>`}).join("")}</g>
+    <rect x="56" y="995" width="16" height="16" fill="#CFC6B5"/><rect x="318" y="995" width="16" height="16" fill="#CFC6B5"/>
+    <text x="195" y="836" text-anchor="middle" font-family="PT Mono" font-size="11" fill="#9A8F80" letter-spacing="3">YAMAHA</text>
+    <!-- mug -->
+    <path d="M70 600 h50 v36 q0 8 -8 8 h-34 q-8 0 -8 -8z" fill="#F3EEE4" stroke="#9A8F80" stroke-width="3"/>
+    <path d="M120 610 q16 2 12 16 q-3 8 -12 8" stroke="#9A8F80" stroke-width="3" fill="none"/>
+    <path d="M95 624 c-6 -8 -16 -2 -10 6 l10 9 l10 -9 c6 -8 -4 -14 -10 -6z" fill="#C8574E"/>
+  </g>
+
+  <!-- sofa -->
+  <g>
+    <rect x="360" y="820" width="320" height="120" rx="22" fill="#D9D3C6"/>
+    <rect x="360" y="900" width="320" height="110" rx="18" fill="#E6E0D3"/>
+    <rect x="338" y="870" width="54" height="150" rx="20" fill="#D2CBBD"/>
+    <rect x="650" y="870" width="54" height="150" rx="20" fill="#D2CBBD"/>
+    <rect x="398" y="836" width="110" height="74" rx="18" fill="#EEEAE2" transform="rotate(-8 452 872)"/>
+    <path d="M540 880 q40 -30 90 -6 l10 40 q-50 10 -100 6z" fill="#3B3A40" opacity=".85"/>
+  </g>
+
+  <!-- table + camera -->
+  <g>
+    <rect x="300" y="1190" width="300" height="20" rx="4" fill="#7E6248"/>
+    <rect x="322" y="1210" width="14" height="110" fill="#6E5440"/><rect x="564" y="1210" width="14" height="110" fill="#6E5440"/>
+    <rect x="512" y="1150" width="70" height="42" rx="6" fill="#3A3A3E"/>
+    <circle cx="540" cy="1172" r="14" fill="#222" stroke="#8E8E94" stroke-width="3"/>
+    <rect x="562" y="1156" width="14" height="8" fill="#EDE6D8"/>
+  </g>
+  </g>
+
+  <!-- darkness -->
+  <rect x="-1200" y="-1400" width="${W+2400}" height="${H+2800}" fill="#0b0a09" opacity=".978" mask="url(#mdark)"/>
+  <!-- hidden cassettes, visible only inside a flash -->
+  <g id="hidden" mask="url(#mreveal)">${TRACKS.slice(0,8).map((t,i)=>cassette("h"+i,t.x,t.y,t.t)).join("")}</g>
+
+  <!-- door glow when unlocked -->
+  <g id="doorHot" opacity="0" style="pointer-events:none">
+    <rect x="690" y="420" width="178" height="572" fill="none" stroke="url(#crack)" stroke-width="6" class="door-open"/>
+    <rect x="862" y="424" width="8" height="566" fill="url(#crack)" class="door-open"/>
+  </g>
+
+  <!-- found cassettes (above darkness) -->
+  <g id="foundLayer"></g>
+  </svg>`;
+}
+
+/* ---------- reveal ---------- */
+let svg, holes, holes2, holeList=[];
+function toSvg(evt){
+  const pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function addHole(x,y,r){
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",r);c.setAttribute("fill","url(#hole)");
+  holes.appendChild(c);
+  const c2=c.cloneNode(); c2.setAttribute("fill","url(#holeW)"); holes2.appendChild(c2);
+  holeList.push({el:c,el2:c2,t0:performance.now(),dur:1700});
+}
+function tick(now){
+  holeList=holeList.filter(h=>{
+    const k=(now-h.t0)/h.dur;
+    if(k>=1){h.el.remove();h.el2.remove();return false}
+    const op = k<.12 ? 1 : 1-Math.pow((k-.12)/.88,1.6);
+    h.el.setAttribute("opacity",op.toFixed(3)); h.el2.setAttribute("opacity",op.toFixed(3));
+    return true;
+  });
+  requestAnimationFrame(tick);
+}
+
+function placeFound(i){
+  const t=TRACKS[i]; const layer=$("foundLayer");
+  const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("class","cas-found"); g.dataset.i=i;
+  g.innerHTML=`<circle class="glow" cx="${t.x}" cy="${t.y}" r="62" fill="url(#glw)"/>`+cassette("f"+i,t.x,t.y,t.t);
+  layer.appendChild(g);
+  $("h"+i).style.display="none";
+}
+
+function setHint(s){ const h=$("hint"); h.style.opacity=0; setTimeout(()=>{h.textContent=s;h.style.opacity=1},250) }
+
+function onTap(e){
+  const fc=e.target.closest(".cas-found");
+  if(fc){ openPlayer(+fc.dataset.i); return }
+  const p=toSvg(e);
+  if(doorOpen && p.x>680 && p.x<880 && p.y>410 && p.y<1000){ openBalloons(); return }
+  shots++; shutter();
+  const fl=$("flash"); fl.style.transition="none"; fl.style.opacity=.55; requestAnimationFrame(()=>{fl.style.transition="opacity .35s";fl.style.opacity=0});
+  addHole(p.x,p.y,230);
+  let hit=-1;
+  TRACKS.slice(0,8).forEach((t,i)=>{ if(!found.has(i) && Math.hypot(t.x-p.x,t.y-p.y)<150 && hit<0) hit=i });
+  if(hit>=0){
+    found.add(hit); dry=0;
+    setTimeout(()=>{ placeFound(hit); chime(); $("cnt").textContent=found.size;
+      setHint(found.size===1?"кассета нашлась. тапни по ней":"еще одна. тапни, чтобы послушать"); },380);
+  }else{
+    dry++;
+    if(!doorOpen && p.x>690 && p.x<870 && p.y>420 && p.y<990 && found.size<8) setHint("дверь закрыта. сначала найди 8 кассет");
+    else if(dry===5){ const n=nearestUnfound(p); if(n>=0){ setHint("кажется, что-то лежит рядом с "+["столом","часами","нотами","подушкой","кружкой","фотками","окном","выключателем"][n]); } }
+    else if(dry>=9){ dry=0; const n=nearestUnfound(p); if(n>=0){ const t=TRACKS[n]; setTimeout(()=>addHole(t.x,t.y,90),500) } }
+  }
+}
+function nearestUnfound(p){ let best=-1,bd=1e9; TRACKS.slice(0,8).forEach((t,i)=>{ if(found.has(i))return; const d=Math.hypot(t.x-p.x,t.y-p.y); if(d<bd){bd=d;best=i} }); return best }
+
+/* ---------- player ---------- */
+const vid=$("vid"), aud=$("aud");
+let noiseT;
+function staticNoise(ms){
+  const c=$("noise"), g=c.getContext("2d"); c.style.opacity=1; const end=performance.now()+ms;
+  (function draw(){ const im=g.createImageData(160,120); for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255} g.putImageData(im,0,0);
+    if(performance.now()<end) noiseT=requestAnimationFrame(draw); else c.style.opacity=0 })();
+}
+function openPlayer(i){
+  current=i; const t=TRACKS[i];
+  clunk(); noiseBurst(.4,.08,400);
+  $("tn").textContent=String(i+1).padStart(2,"0")+" / 09"; $("tt").textContent=t.t; 
+  vid.src="a/video/"+(i+1)+".mp4"; aud.src="a/audio/"+(i+1)+".mp3";
+  $("player").hidden=false; staticNoise(450);
+  vid.play().catch(()=>{}); setTimeout(()=>aud.play().catch(()=>{}),350);
+}
+function fmt(s){s=Math.floor(s);return "00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+aud.addEventListener("timeupdate",()=>{ $("tc").textContent=fmt(aud.currentTime); $("pbar").style.width=(aud.duration?aud.currentTime/aud.duration*100:0)+"%" });
+aud.addEventListener("ended",()=>{ $("eject").textContent="ДАЛЬШЕ" });
+function closePlayer(){
+  aud.pause(); vid.pause(); $("player").hidden=true; $("eject").textContent="ИЗВЛЕЧЬ КАССЕТУ"; clunk();
+  if(current===8){ openDarkroom(); return }
+  if(found.size===8 && !doorOpen){ unlockDoor() }
+  else if(found.size<8) setHint("осталось "+(8-found.size)+" в квартире. щелкай дальше");
+}
+$("eject").addEventListener("click",closePlayer);
+
+function unlockDoor(){
+  doorOpen=true; $("doorHot").setAttribute("opacity",1); $("crackLight").setAttribute("opacity",1);
+  setHint("из-за двери пробивается свет. открой ее");
+}
+
+/* ---------- balloons ---------- */
+function openBalloons(){ chime(); $("balloons").hidden=false; }
+$("cas9").addEventListener("click",()=>{ $("balloons").hidden=true; found.add(8); $("cnt").textContent=9; openPlayer(8) });
+
+/* ---------- darkroom ---------- */
+function openDarkroom(){
+  $("dark").hidden=false;
+  $("stat").textContent="9 КАССЕТ · "+shots+" "+plural(shots,"КАДР","КАДРА","КАДРОВ");
+  const sh=$("sheet"); sh.innerHTML="";
+  TRACKS.forEach((t,i)=>{ const f=document.createElement("figure"); f.innerHTML=`<img src="a/frames/${i+1}.jpg" alt=""><figcaption>${String(i+1).padStart(2,"0")} ${t.t}</figcaption>`; sh.appendChild(f);
+    setTimeout(()=>f.querySelector("img").classList.add("dev"),400+i*380) });
+}
+function plural(n,a,b,c){const m=n%10,h=n%100;if(m===1&&h!==11)return a;if(m>=2&&m<=4&&(h<10||h>=20))return b;return c}
+$("again").addEventListener("click",()=>{ $("dark").hidden=true });
+
+/* ---------- story card ---------- */
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function makeCard(){
+  const c=document.createElement("canvas"); c.width=1080; c.height=1920; const g=c.getContext("2d");
+  g.fillStyle="#1d0907"; g.fillRect(0,0,1080,1920);
+  try{ await document.fonts.load('italic 120px "PT Serif"'); await document.fonts.load('30px "PT Mono"') }catch(e){}
+  g.fillStyle="#c98f86"; g.font='30px "PT Mono", monospace'; g.textAlign="center";
+  g.fillText("С Р Е Д С Т В О",540,190);
+  g.fillStyle="#EDE6D8"; g.font='italic 150px "PT Serif", serif'; g.fillText("nostalgia",540,350);
+  g.fillStyle="#120504"; g.fillRect(90,440,900,760);
+  const imgs=await Promise.all(TRACKS.map((t,i)=>loadImg("a/frames/"+(i+1)+".jpg")));
+  const cw=280,ch=210;
+  imgs.forEach((im,i)=>{ const x=110+(i%3)*(cw+15), y=460+Math.floor(i/3)*(ch+40);
+    if(im){ const r=Math.max(cw/im.width,ch/im.height), w=im.width*r, h=im.height*r; g.save(); g.beginPath(); g.rect(x,y,cw,ch); g.clip(); g.drawImage(im,x+(cw-w)/2,y+(ch-h)/2,w,h); g.restore(); }
+    g.fillStyle="#c98f86"; g.font='20px "PT Mono", monospace'; g.textAlign="left";
+    const lab=String(i+1).padStart(2,"0")+" "+TRACKS[i].t; g.fillText(lab.length>21?lab.slice(0,20)+"…":lab,x,y+ch+28);
+  });
+  g.textAlign="center"; g.fillStyle="#EDE6D8"; g.font='italic 64px "PT Serif", serif';
+  g.fillText("все 9 кассет найдены",540,1380);
+  g.fillStyle="#c98f86"; g.font='32px "PT Mono", monospace';
+  g.fillText(shots+" "+plural(shots,"кадр","кадра","кадров").toLowerCase()+" в темноте",540,1450);
+  g.fillStyle="#E2463A"; g.beginPath(); g.arc(380,1638,14,0,7); g.fill();
+  g.fillStyle="#EDE6D8"; g.font='34px "PT Mono", monospace'; g.fillText("band.link/inqEh",560,1650);
+  return c;
+}
+$("share").addEventListener("click",async()=>{
+  const t=$("toast"); t.textContent="проявляю…";
+  const c=await makeCard();
+  c.toBlob(async b=>{
+    const file=new File([b],"nostalgia.png",{type:"image/png"});
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"nostalgia"}); t.textContent=""; return } }catch(e){}
+    const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="nostalgia.png"; document.body.appendChild(a); a.click(); a.remove();
+    t.textContent="карточка сохранена";
+  },"image/png");
+});
+
+/* ---------- start ---------- */
+$("go").addEventListener("click",()=>{
+  ctx(); if(ac&&ac.state==="suspended") ac.resume();
+  $("start").hidden=true; $("room").hidden=false;
+  $("stage").innerHTML=roomSVG(); svg=$("svg"); holes=$("holes"); holes2=$("holes2");
+  svg.addEventListener("pointerdown",onTap);
+  requestAnimationFrame(tick);
+  setTimeout(()=>{ addHole(450,1170,120) },600);
+});
+})();
+</script>
+</body>
+</html>
